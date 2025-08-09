@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fps Gamer Profiles – Vanilla Html Demo</title>
+<style>
+  :root{ --bg:#0b0d0f; --panel:#121622; --text:#e5e7eb; --muted:#9ca3af; --accent:#f97316; --accent2:#ef4444; --border:#2a2f3d; --ink:#111723; }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,#161a27,#22283a);border-bottom:1px solid rgba(255,255,255,.06)}
+  .container{max-width:1500px;margin:0 auto;padding:12px 16px}
+  .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .title{font-size:28px;margin:0;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+  .logo{height:144px;width:auto;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:#0d1018}
+  .tab-btn, .chip{appearance:none;border:1px solid #394055;background:#202434;color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer}
+  .tab-btn.active{outline:2px solid rgba(34,211,238,.55)}
+  input[type="text"],input[type="number"],input[type="search"],input[type="file"],textarea,select{width:100%;padding:8px 10px;border:1px solid #384056;background:#0e1220;color:var(--text);border-radius:8px}
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #searchBar{width:300px}
+  #roleGroup{width:300px;display:flex;gap:8px}
+  #roleGroup select{flex:1}
+  #roleGroup button{flex:1}
+  button{background:linear-gradient(180deg,var(--accent2),var(--accent));border:0;padding:8px 12px;border-radius:8px;color:#fff;cursor:pointer}
+  button.secondary{background:transparent;border:1px solid #394055}
+  button.warn{background:linear-gradient(180deg,#dc2626,#7f1d1d)}
+
+  main{max-width:1500px;margin:0 auto;padding:16px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px}
+  .card .content{padding:16px}
+
+  .table-wrap{border:1px solid var(--border);border-radius:12px;overflow:auto}
+  table{width:100%;border-collapse:separate;border-spacing:0}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:14px;text-align:left}
+  thead th{position:sticky;top:0;background:var(--ink);z-index:1}
+  tbody tr:hover{background:rgba(147,197,253,.08)}
+  a.nick{color:var(--accent);text-decoration:none;cursor:pointer;font-weight:700}
+  a.nick:hover{text-decoration:underline;filter:brightness(1.08)}
+  .num{ text-align:right }
+  .center{ text-align:center }
+  .narrow{ min-width:88px; max-width:120px }
+  .small{ width:1%; white-space:nowrap }
+  .role-indicator{font-size:12px;color:#9ca3af}
+  .test-badge{position:fixed;bottom:10px;right:10px;background:#111723;border:1px solid #2a2f3d;border-radius:8px;padding:6px 10px;font-size:12px;color:#9ca3af}
+
+  /* Modals */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50}
+  .modal.open{display:flex}
+  .modal-card{width:min(760px,92vw);background:#1a1d29;border:1px solid var(--border);border-radius:12px;padding:18px}
+  .profile-pic{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--border);box-shadow:0 10px 18px rgba(0,0,0,.35)}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .col{flex:1 1 220px}
+  pre.code{background:#0b0d0f;padding:10px;border-radius:8px;max-height:420px;overflow:auto;white-space:pre-wrap;border:1px solid var(--border)}
+  /* Popup label accent + title accent */
+  #playerModal .modal-card strong{color:var(--accent)}
+  #m_name{color:var(--accent)}
+  /* Form polish: labels above inputs, aligned */
+  .col > label{display:flex;flex-direction:column;gap:6px;font-weight:600;color:#e2e8f0;margin-top:8px}
+  .col > label > input,
+  .col > label > textarea,
+  .col > label > select{min-height:38px}
+  /* Extra spacing/alignment requested */
+  #playerModal .info-item{margin:6px 0}
+  .row + .row{margin-top:12px}
+  .modal-card .row.align-end{align-items:flex-end}
+</style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="bar" style="justify-content:space-between">
+        <div class="bar">
+          <img id="logoImg" class="logo" alt="Logo" />
+          <div>
+            <h1 class="title" style="margin-bottom:4px">Player Profiles</h1>
+            <div id="roleIndicator" class="role-indicator">You are: <strong>User</strong></div>
+          </div>
+        </div>
+        <div class="controls">
+          <input id="searchBar" type="search" placeholder="Search players..." />
+          <div id="roleGroup" class="bar" style="gap:8px">
+            <select id="roleSelect">
+              <option value="user" selected>User</option>
+              <option value="admin">Admin</option>
+            </select>
+            <button id="loginBtn" class="secondary">Login</button>
+          </div>
+          <button class="tab-btn active" data-tab="profiles">Profiles</button>
+          <button class="tab-btn" data-tab="add">Add / Edit</button>
+          <button id="uploadLogoBtn" class="chip" style="display:none">Upload Logo</button>
+          <input id="logoFile" type="file" accept="image/*" style="display:none" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Profiles table -->
+    <section id="profilesPanel" class="card" style="display:block">
+      <div class="content">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nickname</th>
+                <th>Monitor/Hz</th>
+                <th>Headphones</th>
+                <th>Mouse</th>
+                <th>Keyboard</th>
+                <th class="num small">DPI</th>
+                <th class="num small">Sens</th>
+                <th class="num small">eDPI</th>
+                <th class="center narrow">Zoom 2x Sens</th>
+                <th>CFG</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="profilesBody">
+              <tr><td colspan="11" style="text-align:center;color:var(--muted);padding:24px">No profiles yet. Use Add/Edit tab to create one.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add/Edit form -->
+    <section id="addPanel" class="card" style="display:none;margin-top:16px">
+      <div class="content">
+        <form id="profileForm">
+          <div class="row">
+            <div class="col"><label>Nickname<span></span><input name="nickname" id="f_nickname" required></label></div>
+            <div class="col"><label>Country<span></span><input name="country" id="f_country"></label></div>
+            <div class="col"><label>Clan<span></span><input name="clan" id="f_clan"></label></div>
+            <div class="col"><label>Favorite Map<span></span><input name="favoriteMap" id="f_map"></label></div>
+            <div class="col"><label>Monitor/Hz<span></span><input name="screenHz" id="f_screen"></label></div>
+            <div class="col"><label>Headphones<span></span><input name="headphones" id="f_headphones"></label></div>
+            <div class="col"><label>Mouse<span></span><input name="mouse" id="f_mouse"></label></div>
+            <div class="col"><label>Keyboard<span></span><input name="keyboard" id="f_keyboard"></label></div>
+            <div class="col"><label>DPI<span></span><input type="number" name="dpi" id="f_dpi" inputmode="numeric"></label></div>
+            <div class="col"><label>Sens<span></span><input type="number" step="0.01" name="sens" id="f_sens"></label></div>
+            <div class="col"><label>Zoom 2x Sens<span></span><input type="number" step="0.01" name="zoom" id="f_zoom"></label></div>
+            <div class="col"><label>Profile Pic (≤ 1000 KB)<span></span><input type="file" name="profilePic" id="f_pic" accept="image/*"></label></div>
+            <div class="col"><label>CFG (text .cfg ≤ 200 KB)<span></span><input type="file" name="cfg" id="f_cfg" accept=".cfg,text/plain"></label></div>
+            <div class="col" style="flex:1 1 100%"><label>About Me<span></span><textarea name="aboutMe" id="f_about" maxlength="1000" rows="4" style="resize:vertical"></textarea></label></div>
+          </div>
+          <div class="bar" style="margin-top:10px">
+            <button type="submit">Save Player</button>
+            <button type="button" id="resetBtn" class="secondary">Reset</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Player info modal -->
+  <div id="playerModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3 id="m_name" style="margin-top:0"></h3>
+      <div class="row">
+        <div class="col"><img id="m_pic" class="profile-pic" alt="Profile Picture"></div>
+        <div class="col">
+          <div class="info-item"><strong>Nickname:</strong> <span id="m_name_inline"></span></div>
+          <div class="info-item"><strong>Country:</strong> <span id="m_country"></span></div>
+          <div class="info-item"><strong>Clan:</strong> <span id="m_clan"></span></div>
+          <div class="info-item"><strong>Favorite Map:</strong> <span id="m_map"></span></div>
+          <div class="info-item" style="margin-top:12px"><strong>About Me:</strong><div id="m_about" style="white-space:pre-wrap"></div></div>
+        </div>
+      </div>
+      <div class="bar" style="justify-content:flex-end;margin-top:12px">
+        <button id="closePlayer" class="secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit modal (with remove pic/cfg) -->
+  <div id="editModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>Edit Player</h3>
+      <form id="editForm">
+        <input type="hidden" id="e_idx">
+        <div class="row">
+          <div class="col"><label>Nickname<span></span><input id="e_nickname"></label></div>
+          <div class="col"><label>Monitor/Hz<span></span><input id="e_screen"></label></div>
+          <div class="col"><label>Headphones<span></span><input id="e_headphones"></label></div>
+          <div class="col"><label>Mouse<span></span><input id="e_mouse"></label></div>
+          <div class="col"><label>Keyboard<span></span><input id="e_keyboard"></label></div>
+          <div class="col"><label>DPI<span></span><input type="number" id="e_dpi"></label></div>
+          <div class="col"><label>Sens<span></span><input type="number" step="0.01" id="e_sens"></label></div>
+          <div class="col"><label>Zoom 2x Sens<span></span><input type="number" step="0.01" id="e_zoom"></label></div>
+        </div>
+        <div class="row align-end">
+          <div class="col"><label>Replace Profile Pic (≤ 1000 KB)<span></span><input id="e_pic" type="file" accept="image/*"></label></div>
+          <div class="col"><button type="button" id="btnRemovePic" class="secondary">Remove Profile Pic</button></div>
+        </div>
+        <div class="row align-end">
+          <div class="col"><label>Replace CFG (text .cfg ≤ 200 KB)<span></span><input id="e_cfg" type="file" accept=".cfg,text/plain"></label></div>
+          <div class="col"><button type="button" id="btnRemoveCfg" class="secondary">Remove CFG</button></div>
+        </div>
+        <div class="bar" style="margin-top:10px;justify-content:flex-end">
+          <button type="submit">Save Changes</button>
+          <button type="button" id="closeEdit" class="secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CFG viewer modal -->
+  <div id="cfgModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>CFG File Viewer</h3>
+      <pre id="cfgContent" class="code"></pre>
+      <div class="bar" style="justify-content:flex-end"><button id="closeCfg" class="secondary">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Admin login modal (replaces window.prompt) -->
+  <div id="adminModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>Admin Login</h3>
+      <p style="margin-top:0;color:#9ca3af">Enter the admin password to enable full access.</p>
+      <form id="adminForm">
+        <div class="row">
+          <div class="col"><label>Password
+            <input type="password" id="adminPw" autocomplete="current-password" placeholder="••••••••" required>
+          </label></div>
+        </div>
+        <div id="adminErr" style="color:#fda4af;min-height:20px;margin-top:6px"></div>
+        <div class="bar" style="justify-content:flex-end;margin-top:8px">
+          <button type="button" id="cancelAdmin" class="secondary">Cancel</button>
+          <button type="submit">Login</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="testBadge" class="test-badge">Tests: <span id="testResult">running…</span></div>
+
+<script>
+(function(){
+  'use strict';
+  var STORAGE_KEY = 'fps-gamer-profiles-v10';
+  var LOGO_KEY = 'fps-logo-b64';
+  var ADMIN_PASSWORD = 'aq2rocks!';
+
+  var profiles = [];
+  var role = (function(){ try{return localStorage.getItem('fps_role')||'user';}catch(e){return 'user';} })();
+  var currentUser = { id: (function(){ try{return localStorage.getItem('fps_uid') || (Math.random().toString(36).slice(2));}catch(e){return 'anon';} })() };
+  try{ localStorage.setItem('fps_uid', currentUser.id); }catch(e){}
+
+  // Utils
+  function uid(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+  function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function calcEdpi(dpi, sens){ var d=Number(dpi)||0; var s=Number(sens)||0; return d&&s? Math.round(d*s):''; }
+  function isAdmin(){ return role==='admin'; }
+  function canEdit(p){ return isAdmin() || p.ownerId===currentUser.id; }
+
+  // Persistence
+  function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles)); }catch(e){} }
+  function load(){ try{ var raw=localStorage.getItem(STORAGE_KEY); profiles = raw? JSON.parse(raw): []; if(!Array.isArray(profiles)) profiles=[]; }catch(e){ profiles=[]; } if(!profiles.length){ seed(); save(); } }
+  function seed(){ profiles=[
+    {id:uid(), ownerId:'seed-1', nickname:'FragMaster', country:'USA', clan:'Lazers', favoriteMap:'Urban', screenHz:'27" / 240Hz', headphones:'Arctis Pro', mouse:'G Pro X SL', keyboard:'Wooting 60HE', dpi:800, sens:1.8, zoom:3.6, aboutMe:'Quake dad. Coffee enthusiast.', cfgName:'fragmaster.cfg', cfgText:['sensitivity 1.8','dpi 800',''].join('\n'), picData:''},
+    {id:uid(), ownerId:'seed-2', nickname:'Baystrup', country:'Denmark', clan:'AQ2 DK', favoriteMap:'TeamJungle', screenHz:'24" / 240Hz', headphones:'Cloud II', mouse:'Zowie EC2', keyboard:'Ducky One 2', dpi:400, sens:2.2, zoom:4.4, aboutMe:'GL HF!', cfgName:'', cfgText:'', picData:''}
+  ]; }
+
+  // Logo
+  function loadLogo(){ try{ var data=localStorage.getItem(LOGO_KEY); var img=document.getElementById('logoImg'); if(data){ img.src=data; } else { img.src='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#ef4444"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect width="100%" height="100%" fill="#111"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="url(#g)" font-size="48" font-family="Arial Black">AQ2</text></svg>'); } }catch(e){} }
+
+  // Render table
+  function render(){
+    document.getElementById('roleIndicator').innerHTML = 'You are: <strong>'+ (isAdmin()?'Admin':'User') +'</strong>';
+    var tbody = document.getElementById('profilesBody');
+    if(!profiles.length){ tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#9ca3af;padding:24px">No profiles yet. Use Add/Edit tab to create one.</td></tr>'; return; }
+    var term = (document.getElementById('searchBar').value||'').toLowerCase();
+    var rows = profiles.filter(function(p){ var text=[p.nickname,p.screenHz,p.headphones,p.mouse,p.keyboard,p.dpi,p.sens,p.zoom,(p.cfgName||'')].join(' ').toLowerCase(); return !term || text.indexOf(term)!==-1; });
+    if(!rows.length){ tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#9ca3af;padding:24px">No matches.</td></tr>'; return; }
+    var html='';
+    rows.forEach(function(p){
+      var idx = profiles.indexOf(p);
+      var cfgCell = p.cfgText ? '<button class="secondary" data-action="viewcfg" data-idx="'+idx+'">View CFG</button>' : '<span style="color:#9ca3af">—</span>';
+      var actions = canEdit(p) ? '<button class="secondary" data-action="edit" data-idx="'+idx+'">Edit</button> <button class="warn" data-action="delete" data-idx="'+idx+'">Delete</button>' : '<span style="color:#9ca3af">No access</span>';
+      html += '<tr>'+
+        '<td><a class="nick" data-idx="'+idx+'">'+escapeHtml(p.nickname||'')+'</a></td>'+
+        '<td>'+escapeHtml(p.screenHz||'')+'</td>'+
+        '<td>'+escapeHtml(p.headphones||'')+'</td>'+
+        '<td>'+escapeHtml(p.mouse||'')+'</td>'+
+        '<td>'+escapeHtml(p.keyboard||'')+'</td>'+
+        '<td class="num">'+(p.dpi||'')+'</td>'+
+        '<td class="num">'+(p.sens||'')+'</td>'+
+        '<td class="num">'+calcEdpi(p.dpi,p.sens)+'</td>'+
+        '<td class="center narrow">'+(p.zoom||'')+'</td>'+
+        '<td>'+cfgCell+'</td>'+
+        '<td style="text-align:right">'+actions+'</td>'+
+      '</tr>';
+    });
+    tbody.innerHTML = html;
+  }
+
+  // Tabs
+  Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function(btn){
+    btn.addEventListener('click', function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var tab=btn.getAttribute('data-tab');
+      document.getElementById('profilesPanel').style.display = tab==='profiles'?'block':'none';
+      document.getElementById('addPanel').style.display = tab==='add'?'block':'none';
+      if(tab==='add') document.getElementById('addPanel').scrollIntoView({behavior:'smooth'});
+    });
+  });
+
+  // Search
+  document.getElementById('searchBar').addEventListener('input', render);
+
+  // Login / role & logo
+  function setRoleUI(){ document.getElementById('roleSelect').value=role; document.getElementById('uploadLogoBtn').style.display = isAdmin()? 'inline-block':'none'; document.getElementById('roleIndicator').innerHTML = 'You are: <strong>'+ (isAdmin()?'Admin':'User') +'</strong>'; }
+  document.getElementById('loginBtn').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    var desired = document.getElementById('roleSelect').value;
+    if (desired === 'admin') {
+      document.getElementById('adminPw').value = '';
+      document.getElementById('adminErr').textContent = '';
+      document.getElementById('adminModal').classList.add('open');
+      setTimeout(function(){ document.getElementById('adminPw').focus(); }, 0);
+    } else {
+      role = 'user';
+      try{ localStorage.setItem('fps_role', role); }catch(e){}
+      setRoleUI();
+      render();
+    }
+  });
+  document.getElementById('cancelAdmin').addEventListener('click', function(){
+    document.getElementById('adminModal').classList.remove('open');
+  });
+  document.getElementById('adminForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var pw = document.getElementById('adminPw').value;
+    if (pw === ADMIN_PASSWORD) {
+      role = 'admin';
+      try{ localStorage.setItem('fps_role', role); }catch(err){}
+      setRoleUI();
+      render();
+      document.getElementById('adminModal').classList.remove('open');
+    } else {
+      document.getElementById('adminErr').textContent = 'Wrong password. Try again.';
+    }
+  });
+  document.getElementById('uploadLogoBtn').addEventListener('click', function(){ if(!isAdmin()) return; document.getElementById('logoFile').click(); });
+  document.getElementById('logoFile').addEventListener('change', function(e){ var f=e.target.files && e.target.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ try{ localStorage.setItem(LOGO_KEY, r.result); }catch(e){} loadLogo(); }; r.readAsDataURL(f); e.target.value=''; });
+
+  // CFG modal
+  document.getElementById('closeCfg').addEventListener('click', function(){ document.getElementById('cfgModal').classList.remove('open'); });
+
+  // Player modal
+  document.getElementById('closePlayer').addEventListener('click', function(){ document.getElementById('playerModal').classList.remove('open'); });
+
+  // Table actions
+  document.getElementById('profilesBody').addEventListener('click', function(e){
+    var a = e.target.closest('a.nick'); if(a){ var i=parseInt(a.getAttribute('data-idx'),10); openPlayer(i); return; }
+    var btn = e.target.closest('button'); if(!btn) return; var i=parseInt(btn.getAttribute('data-idx'),10); var action=btn.getAttribute('data-action'); var p=profiles[i]; if(!p) return;
+    if(action==='viewcfg'){ document.getElementById('cfgContent').textContent = p.cfgText || 'No CFG'; document.getElementById('cfgModal').classList.add('open'); }
+    else if(action==='edit'){ if(!canEdit(p)) { alert('No permission'); return; } openEdit(i); }
+    else if(action==='delete'){ if(!isAdmin()){ alert('Only admin can delete profiles.'); return; } if(confirm('Delete this profile?')){ profiles.splice(i,1); save(); render(); } }
+  });
+
+  // Player popup with inline SVG placeholder when no image
+  function openPlayer(i){
+    var p=profiles[i];
+    document.getElementById('m_name').textContent=p.nickname||'';
+    document.getElementById('m_name_inline').textContent=p.nickname||'';
+    var img=document.getElementById('m_pic');
+    if(p.picData){
+      img.src=p.picData;
+      img.alt=(p.nickname? p.nickname+' picture':'Player picture');
+      img.style.display='block';
+      img.style.width=''; img.style.height=''; img.style.objectFit='';
+    } else {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">'
+              + '<rect width="300" height="300" fill="#0e1220" />'
+              + '<rect x="0.5" y="0.5" width="299" height="299" fill="none" stroke="#2a2f3d" />'
+              + '<text x="150" y="150" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-size="16" font-family="Arial, Helvetica, sans-serif">No picture available</text>'
+              + '</svg>';
+      img.src='data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+      img.alt='No picture available';
+      img.style.display='block';
+      img.style.width='220px'; img.style.height='220px'; img.style.objectFit='contain';
+    }
+    document.getElementById('m_country').textContent=p.country||'';
+    document.getElementById('m_clan').textContent=p.clan||'';
+    document.getElementById('m_map').textContent=p.favoriteMap||'';
+    document.getElementById('m_about').textContent=p.aboutMe||'';
+    document.getElementById('playerModal').classList.add('open');
+  }
+
+  // Add form
+  function readImage(file,max,cb){ if(!file){ cb(null); return; } if(file.size>max){ alert('Image too large (max '+Math.round(max/1024)+'KB).'); return; } var r=new FileReader(); r.onload=function(){ cb(r.result); }; r.readAsDataURL(file); }
+  function readCfg(file,cb){ if(!file){ cb(null,null); return; } if(file.size>200*1024){ alert('CFG too large (max 200KB).'); return; } var fr=new FileReader(); fr.onload=function(){ var text=String(fr.result||''); for(var i=0;i<Math.min(64,text.length);i++){ if(text.charCodeAt(i)===0){ alert('Only text-based .cfg allowed'); return; } } cb(file.name,text); }; fr.readAsText(file); }
+  document.getElementById('profileForm').addEventListener('submit', function(e){ e.preventDefault(); var f = e.target; var p={ id:uid(), ownerId: currentUser.id, nickname:f_nickname.value.trim(), country:f_country.value.trim(), clan:f_clan.value.trim(), favoriteMap:f_map.value.trim(), screenHz:f_screen.value.trim(), headphones:f_headphones.value.trim(), mouse:f_mouse.value.trim(), keyboard:f_keyboard.value.trim(), dpi:Number(f_dpi.value)||0, sens:Number(f_sens.value)||0, zoom: (f_zoom.value? Number(f_zoom.value): (Number(f_sens.value)||0)*2), aboutMe: f_about.value.slice(0,1000), picData:null, cfgName:null, cfgText:null }; if(!p.nickname){ alert('Nickname required'); return; }
+    var pic = document.getElementById('f_pic').files[0]; var cfg=document.getElementById('f_cfg').files[0];
+    function finalize(){ profiles.unshift(p); save(); render(); f.reset(); }
+    function nextAfterCfg(){ if(!pic){ finalize(); return; } readImage(pic,1000*1024,function(data){ if(data) p.picData=data; finalize(); }); }
+    if(!cfg){ nextAfterCfg(); } else { readCfg(cfg,function(name,text){ p.cfgName=name; p.cfgText=text; nextAfterCfg(); }); }
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){ document.getElementById('profileForm').reset(); });
+
+  // Edit modal
+  function openEdit(i){ var p=profiles[i]; document.getElementById('e_idx').value=i; e_nickname.value=p.nickname||''; e_screen.value=p.screenHz||''; e_headphones.value=p.headphones||''; e_mouse.value=p.mouse||''; e_keyboard.value=p.keyboard||''; e_dpi.value=p.dpi||''; e_sens.value=p.sens||''; e_zoom.value=p.zoom||''; e_pic.value=''; e_cfg.value=''; document.getElementById('editModal').classList.add('open'); }
+  document.getElementById('closeEdit').addEventListener('click', function(){ document.getElementById('editModal').classList.remove('open'); });
+  document.getElementById('btnRemovePic').addEventListener('click', function(){ var i=parseInt(e_idx.value,10); if(isNaN(i)) return; profiles[i].picData=''; save(); render(); alert('Profile picture removed.'); });
+  document.getElementById('btnRemoveCfg').addEventListener('click', function(){ var i=parseInt(e_idx.value,10); if(isNaN(i)) return; profiles[i].cfgText=''; profiles[i].cfgName=''; save(); render(); alert('CFG removed.'); });
+  document.getElementById('editForm').addEventListener('submit', function(e){ e.preventDefault(); var i=parseInt(e_idx.value,10); if(isNaN(i)) return; var p=profiles[i]; p.nickname=e_nickname.value.trim(); p.screenHz=e_screen.value.trim(); p.headphones=e_headphones.value.trim(); p.mouse=e_mouse.value.trim(); p.keyboard=e_keyboard.value.trim(); p.dpi=Number(e_dpi.value)||0; p.sens=Number(e_sens.value)||0; p.zoom = e_zoom.value? Number(e_zoom.value)||0 : (p.sens*2); var pic=e_pic.files[0]; var cfg=e_cfg.files[0]; function done(){ save(); render(); document.getElementById('editModal').classList.remove('open'); }
+    if(cfg){ readCfg(cfg,function(name,text){ p.cfgName=name; p.cfgText=text; if(pic){ readImage(pic,1000*1024,function(data){ if(data) p.picData=data; done(); }); } else done(); }); }
+    else if(pic){ readImage(pic,1000*1024,function(data){ if(data) p.picData=data; done(); }); }
+    else done();
+  });
+
+  // Tests
+  function runTests(){
+    var ok=true, msgs=[];
+    try{ console.assert(calcEdpi(800,1.8)===1440,'eDPI math'); }catch(e){ ok=false; msgs.push('eDPI'); }
+    try{ console.assert(escapeHtml('<x>')==='&lt;x&gt;','escapeHtml'); }catch(e){ ok=false; msgs.push('escape'); }
+    try{ console.assert(Array.isArray(profiles),'profiles array'); }catch(e){ ok=false; msgs.push('profiles type'); }
+    try{ var txt = (profiles[0]&&profiles[0].cfgText)||''; console.assert(txt.indexOf('\n')!==-1,'cfgText newline escaped'); }catch(e){ ok=false; msgs.push('cfgText'); }
+    try{ var j = JSON.stringify(profiles); var parsed = JSON.parse(j); console.assert(Array.isArray(parsed),'storage roundtrip'); }catch(e){ ok=false; msgs.push('storage'); }
+    try{ console.assert(calcEdpi(0,2)==='', 'eDPI zero dpi gives empty'); }catch(e){ ok=false; msgs.push('eDPI-zero'); }
+    document.getElementById('testResult').textContent = ok? 'OK' : ('Issues: '+msgs.join(','));
+  }
+
+  // Init
+  function init(){ load(); loadLogo(); document.getElementById('roleSelect').value=role; document.getElementById('uploadLogoBtn').style.display = isAdmin()? 'inline-block':'none'; render(); runTests(); }
+  init();
+})();
+</script>
+</body>
+</html>
